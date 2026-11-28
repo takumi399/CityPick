@@ -1,0 +1,273 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+  background-color: var(--page);
+  color: var(--ink-1);
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* 极淡宣纸纹理基底（静态、不阻挡交互） */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+
+/* 定制文本选中色 */
+::selection {
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+
+/* 定制细滚动条 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(16, 24, 21, 0.18);
+  border-radius: 0;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(16, 24, 21, 0.34);
+}
+
+/* 统一 focus-visible 外框 */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+textarea {
+  font-family: inherit;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  color: var(--ink-1);
+  overflow-wrap: anywhere;
+  min-width: 0;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+/* 数字指标统一等宽数字 */
+.num-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 印刷风直角按钮系统 */
+.cp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--ink-1);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+}
+
+.cp-btn:hover:not(:disabled) {
+  background: var(--panel-2);
+  border-color: var(--ink-1);
+}
+
+.cp-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.cp-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.cp-btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.cp-btn--primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.cp-btn--secondary {
+  background: var(--accent-2);
+  border-color: var(--accent-2);
+  color: var(--on-accent);
+}
+
+.cp-btn--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink-2);
+}
+
+.cp-btn--ghost:hover:not(:disabled) {
+  background: var(--panel-2);
+  border-color: transparent;
+  color: var(--ink-1);
+}
+
+.cp-btn--soft {
+  background: var(--accent-soft);
+  border-color: rgba(20, 61, 48, 0.22);
+  color: var(--accent);
+}
+
+.cp-btn--soft:hover:not(:disabled) {
+  background: rgba(20, 61, 48, 0.15);
+  border-color: var(--accent);
+}
+
+/* 页面容器 */
+.cp-container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+@media (max-width: 768px) {
+  .cp-container {
+    padding: 0 16px;
+  }
+}
+
+/* Element Plus 直角印刷风统一适配 */
+.el-button {
+  border-radius: var(--r-sm) !important;
+  transition: transform 0.12s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.el-button:active:not(.is-disabled) {
+  transform: translateY(1px);
+}
+
+.el-dialog {
+  border-radius: var(--r) !important;
+  background: var(--bg) !important;
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-float) !important;
+}
+
+.el-dialog__header {
+  border-bottom: 1px solid var(--border);
+  margin-right: 0 !important;
+  padding: 18px 22px 14px !important;
+}
+
+.el-dialog__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--ink-1) !important;
+}
+
+.el-input__wrapper,
+.el-textarea__inner,
+.el-select__wrapper {
+  border-radius: var(--r-sm) !important;
+  box-shadow: 0 0 0 1px var(--border-strong) inset !important;
+  background-color: var(--bg) !important;
+}
+
+.el-input__wrapper.is-focus,
+.el-textarea__inner:focus,
+.el-select__wrapper.is-focused {
+  box-shadow: 0 0 0 1px var(--accent) inset, var(--focus-ring) !important;
+}
+
+.el-tag {
+  border-radius: var(--r-sm) !important;
+}
+
+.el-table {
+  --el-table-bg-color: var(--bg);
+  --el-table-tr-bg-color: var(--bg);
+  --el-table-header-bg-color: var(--panel-2);
+  --el-table-row-hover-bg-color: var(--panel-2);
+  --el-table-border-color: var(--border);
+  color: var(--ink-1);
+}
+
+.el-table th.el-table__cell {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--border-strong) !important;
+}
+
+.el-dropdown-menu {
+  border-radius: var(--r-sm) !important;
+  border: 1px solid var(--border-strong) !important;
+  background: var(--bg) !important;
+  box-shadow: var(--shadow-float) !important;
+}
+
+.el-pagination.is-background .el-pager li,
+.el-pagination.is-background .btn-next,
+.el-pagination.is-background .btn-prev {
+  border-radius: var(--r-sm) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,133 @@
+:root {
+  /* 社区前台：冷调宣纸画报（Archival Print Magazine） */
+  --page: #F2F3F0;
+  --bg: #F9FAF8;
+  --panel-2: #E8EAE5;
+  --panel-hover: #DFE2DC;
+  --border: rgba(16, 24, 21, 0.11);
+  --border-strong: rgba(16, 24, 21, 0.24);
+  --rule-ink: #101614;
+
+  --ink-1: #101614;
+  --ink-2: #36403C;
+  --ink-3: #5D6964;
+
+  /* 主色：深松林墨绿 | 语义强调副色：暗朱砂 */
+  --accent: #143D30;
+  --accent-hover: #0D2B22;
+  --accent-soft: rgba(20, 61, 48, 0.09);
+  --on-accent: #F4F6F3;
+  --accent-2: #8C3128;
+  --accent-2-soft: rgba(140, 49, 40, 0.09);
+
+  --danger: #9B2C24;
+  --danger-soft: rgba(155, 44, 36, 0.09);
+  --warning: #8E5B16;
+  --warning-soft: rgba(142, 91, 22, 0.10);
+  --success: #143D30;
+  --success-soft: rgba(20, 61, 48, 0.10);
+
+  /* 印刷极简边界：靠墨线建立秩序，仅浮层保留克制阴影 */
+  --shadow-card: none;
+  --shadow-card-hover: none;
+  --shadow-float: 0 18px 40px -20px rgba(16, 24, 21, 0.22);
+  --focus-ring: 0 0 0 2px rgba(20, 61, 48, 0.22);
+
+  /* 建筑直角裁切刻度 */
+  --r-lg: 2px;
+  --r: 2px;
+  --r-sm: 2px;
+  --r-xs: 0px;
+  --r-pill: 2px;
+
+  /* 布局层级 */
+  --nav-h: 68px;
+  --z-sticky: 200;
+  --z-nav: 300;
+  --container-max: 1340px;
+
+  /* 字体栈 */
+  --font-sans: 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'HarmonyOS Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Noto Serif SC', 'Songti SC', 'STSong', Georgia, serif;
+  --font-mono: 'SF Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Element Plus 直角印刷主题覆盖 */
+  --el-color-primary: var(--accent);
+  --el-color-primary-light-3: #386355;
+  --el-color-primary-light-5: #64897D;
+  --el-color-primary-light-7: #96B0A7;
+  --el-color-primary-light-8: #B6C8C2;
+  --el-color-primary-light-9: #E3EAE7;
+  --el-color-primary-dark-2: var(--accent-hover);
+  --el-color-success: var(--accent);
+  --el-color-danger: var(--danger);
+  --el-color-warning: var(--warning);
+  --el-bg-color: var(--bg);
+  --el-bg-color-page: var(--page);
+  --el-bg-color-overlay: var(--bg);
+  --el-text-color-primary: var(--ink-1);
+  --el-text-color-regular: var(--ink-2);
+  --el-text-color-secondary: var(--ink-3);
+  --el-border-color: var(--border-strong);
+  --el-border-color-light: var(--border);
+  --el-border-color-lighter: var(--border);
+  --el-fill-color-blank: var(--bg);
+  --el-fill-color-light: var(--panel-2);
+  --el-border-radius-base: 2px;
+  --el-border-radius-small: 2px;
+  --el-border-radius-round: 2px;
+  --el-box-shadow-light: var(--shadow-float);
+}
+
+/* 总编室印刷控制台：极深松墨目录栏 + 同源冷调宣纸画布 */
+.admin-shell {
+  --rail: #0E1714;
+  --rail-border: rgba(233, 236, 233, 0.10);
+  --rail-ink: #E9ECE9;
+  --rail-muted: #889690;
+  --rail-active-bg: rgba(242, 243, 240, 0.08);
+  --rail-active-border: #C5D1C9;
+
+  --page: #F2F3F0;
+  --bg: #F9FAF8;
+  --panel-2: #E8EAE5;
+  --panel-hover: #DFE2DC;
+  --border: rgba(16, 24, 21, 0.11);
+  --border-strong: rgba(16, 24, 21, 0.24);
+  --rule-ink: #101614;
+
+  --ink-1: #101614;
+  --ink-2: #36403C;
+  --ink-3: #5D6964;
+
+  --accent: #143D30;
+  --accent-hover: #0D2B22;
+  --accent-soft: rgba(20, 61, 48, 0.09);
+  --on-accent: #F4F6F3;
+  --accent-2: #8C3128;
+  --accent-2-soft: rgba(140, 49, 40, 0.09);
+
+  --shadow-card: none;
+  --shadow-card-hover: none;
+  --focus-ring: 0 0 0 2px rgba(20, 61, 48, 0.22);
+
+  --el-color-primary: #143D30;
+  --el-color-primary-light-3: #386355;
+  --el-color-primary-light-5: #64897D;
+  --el-color-primary-light-7: #96B0A7;
+  --el-color-primary-light-8: #B6C8C2;
+  --el-color-primary-light-9: #E3EAE7;
+  --el-color-primary-dark-2: #0D2B22;
+  --el-bg-color: #F9FAF8;
+  --el-bg-color-page: #F2F3F0;
+  --el-bg-color-overlay: #F9FAF8;
+  --el-text-color-primary: #101614;
+  --el-text-color-regular: #36403C;
+  --el-text-color-secondary: #5D6964;
+  --el-border-color: rgba(16, 24, 21, 0.24);
+  --el-border-color-light: rgba(16, 24, 21, 0.11);
+  --el-fill-color-blank: #F9FAF8;
+  --el-fill-color-light: #E8EAE5;
+  --el-border-radius-base: 2px;
+  --el-border-radius-small: 2px;
+}

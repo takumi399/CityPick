@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.citypick.mapper.NoteMapper">
+
+    <select id="discoverNotes" resultType="com.citypick.domain.entity.Note">
+        SELECT n.*
+        FROM notes n
+        WHERE n.status = 'PUBLISHED'
+        <if test="channelId != null">
+            AND n.channel_id = #{channelId}
+        </if>
+        <if test="tag != null and tag != ''">
+            AND EXISTS (
+                SELECT 1
+                FROM note_tags nt
+                INNER JOIN tags t ON nt.tag_id = t.id
+                WHERE nt.note_id = n.id AND t.name = #{tag}
+            )
+        </if>
+        <if test="keyword != null and keyword != ''">
+            <bind name="kwPattern" value="'%' + keyword + '%'"/>
+            AND (
+                n.title LIKE #{kwPattern}
+                OR n.content LIKE #{kwPattern}
+                OR n.spot LIKE #{kwPattern}
+                OR EXISTS (
+                    SELECT 1
+                    FROM note_tags nt2
+                    INNER JOIN tags t2 ON nt2.tag_id = t2.id
+                    WHERE nt2.note_id = n.id AND t2.name LIKE #{kwPattern}
+                )
+            )
+        </if>
+        <if test="cursorTime != null and cursorId != null">
+            AND (
+                n.published_at &lt; #{cursorTime}
+                OR (n.published_at = #{cursorTime} AND n.id &lt; #{cursorId})
+            )
+        </if>
+        ORDER BY n.published_at DESC, n.id DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectFollowingInboxSeed" resultType="com.citypick.domain.entity.Note">
+        SELECT n.*
+        FROM notes n
+        INNER JOIN user_follows uf ON n.author_id = uf.followee_id
+        WHERE uf.follower_id = #{followerId}
+          AND n.status = 'PUBLISHED'
+          AND n.published_at IS NOT NULL
+        ORDER BY n.published_at DESC, n.id DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectUserNotes" resultType="com.citypick.domain.entity.Note">
+        <choose>
+            <when test="tab == 'bookmarks'">
+                SELECT n.*
+                FROM notes n
+                INNER JOIN note_bookmarks nb ON nb.note_id = n.id
+                WHERE nb.user_id = #{userId}
+                  AND n.status = 'PUBLISHED'
+                ORDER BY nb.created_at DESC, n.id DESC
+                LIMIT #{limit} OFFSET #{offset}
+            </when>
+            <when test="tab == 'likes'">
+                SELECT n.*
+                FROM notes n
+                INNER JOIN note_likes nl ON nl.note_id = n.id
+                WHERE nl.user_id = #{userId}
+                  AND n.status = 'PUBLISHED'
+                ORDER BY nl.created_at DESC, n.id DESC
+                LIMIT #{limit} OFFSET #{offset}
+            </when>
+            <when test="tab == 'drafts'">
+                SELECT n.*
+                FROM notes n
+                WHERE n.author_id = #{userId}
+                  AND n.status = 'DRAFT'
+                ORDER BY n.updated_at DESC, n.id DESC
+                LIMIT #{limit} OFFSET #{offset}
+            </when>
+            <when test="tab == 'hidden'">
+                SELECT n.*
+                FROM notes n
+                WHERE n.author_id = #{userId}
+                  AND n.status = 'HIDDEN'
+                ORDER BY n.updated_at DESC, n.id DESC
+                LIMIT #{limit} OFFSET #{offset}
+            </when>
+            <otherwise>
+                SELECT n.*
+                FROM notes n
+                WHERE n.author_id = #{userId}
+                  AND n.status = 'PUBLISHED'
+                ORDER BY n.published_at DESC, n.id DESC
+                LIMIT #{limit} OFFSET #{offset}
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="countUserNotes" resultType="long">
+        <choose>
+            <when test="tab == 'bookmarks'">
+                SELECT COUNT(*)
+                FROM notes n
+                INNER JOIN note_bookmarks nb ON nb.note_id = n.id
+                WHERE nb.user_id = #{userId}
+                  AND n.status = 'PUBLISHED'
+            </when>
+            <when test="tab == 'likes'">
+                SELECT COUNT(*)
+                FROM notes n
+                INNER JOIN note_likes nl ON nl.note_id = n.id
+                WHERE nl.user_id = #{userId}
+                  AND n.status = 'PUBLISHED'
+            </when>
+            <when test="tab == 'drafts'">
+                SELECT COUNT(*)
+                FROM notes n
+                WHERE n.author_id = #{userId}
+                  AND n.status = 'DRAFT'
+            </when>
+            <when test="tab == 'hidden'">
+                SELECT COUNT(*)
+                FROM notes n
+                WHERE n.author_id = #{userId}
+                  AND n.status = 'HIDDEN'
+            </when>
+            <otherwise>
+                SELECT COUNT(*)
+                FROM notes n
+                WHERE n.author_id = #{userId}
+                  AND n.status = 'PUBLISHED'
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="selectAdminNotes" resultType="com.citypick.domain.entity.Note">
+        SELECT n.*
+        FROM notes n
+        WHERE n.status != 'DELETED'
+        <if test="status != null and status != ''">
+            AND n.status = #{status}
+        </if>
+        <if test="channelId != null">
+            AND n.channel_id = #{channelId}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            <bind name="kwPattern" value="'%' + keyword + '%'"/>
+            AND (n.title LIKE #{kwPattern} OR n.spot LIKE #{kwPattern})
+        </if>
+        ORDER BY n.updated_at DESC, n.id DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countAdminNotes" resultType="long">
+        SELECT COUNT(*)
+        FROM notes n
+        WHERE n.status != 'DELETED'
+        <if test="status != null and status != ''">
+            AND n.status = #{status}
+        </if>
+        <if test="channelId != null">
+            AND n.channel_id = #{channelId}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            <bind name="kwPattern" value="'%' + keyword + '%'"/>
+            AND (n.title LIKE #{kwPattern} OR n.spot LIKE #{kwPattern})
+        </if>
+    </select>
+
+    <select id="selectChannelDistribution" resultType="com.citypick.domain.vo.AdminOverviewVO$ChannelStatVO">
+        SELECT c.id AS channel_id, c.name AS channel_name, COUNT(n.id) AS note_count
+        FROM channels c
+        LEFT JOIN notes n ON n.channel_id = c.id AND n.status = 'PUBLISHED'
+        GROUP BY c.id, c.name, c.sort_order
+        ORDER BY c.sort_order ASC, c.id ASC
+    </select>
+
+    <select id="selectDailyNoteStats" resultType="map">
+        SELECT DATE_FORMAT(published_at, '%Y-%m-%d') AS day_str, COUNT(*) AS cnt
+        FROM notes
+        WHERE status = 'PUBLISHED'
+          AND published_at &gt;= #{startTime}
+        GROUP BY DATE_FORMAT(published_at, '%Y-%m-%d')
+    </select>
+
+</mapper>

@@ -1,0 +1,23 @@
+spring:
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3308/citypick_test?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: citypick
+    password: citypick_dev_password
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  flyway:
+    enabled: true
+    clean-disabled: false
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6380
+      database: 1
+      timeout: 3s
+
+citypick:
+  upload:
+    dir: ${java.io.tmpdir}/citypick-test-uploads
+  seed:
+    enabled: false
+  benchmark:
+    allow-cache-bypass: true

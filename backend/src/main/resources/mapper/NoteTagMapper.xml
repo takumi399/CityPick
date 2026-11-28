@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.citypick.mapper.NoteTagMapper">
+
+    <select id="selectTagNamesByNoteIds" resultType="com.citypick.mapper.NoteTagMapper$NoteTagRow">
+        SELECT nt.note_id, t.name AS tag_name
+        FROM note_tags nt
+        INNER JOIN tags t ON nt.tag_id = t.id
+        WHERE nt.note_id IN
+        <foreach collection="noteIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        ORDER BY nt.id ASC
+    </select>
+
+</mapper>

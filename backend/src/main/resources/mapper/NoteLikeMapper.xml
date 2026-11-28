@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.citypick.mapper.NoteLikeMapper">
+
+    <select id="selectLikedNoteIds" resultType="long">
+        SELECT note_id
+        FROM note_likes
+        WHERE user_id = #{userId}
+          AND note_id IN
+        <foreach collection="noteIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="selectDailyLikeStats" resultType="map">
+        SELECT DATE_FORMAT(created_at, '%Y-%m-%d') AS day_str, COUNT(*) AS cnt
+        FROM note_likes
+        WHERE created_at &gt;= #{startTime}
+        GROUP BY DATE_FORMAT(created_at, '%Y-%m-%d')
+    </select>
+
+</mapper>
