@@ -15,6 +15,7 @@ import com.citypick.domain.entity.NoteLike;
 import com.citypick.domain.entity.User;
 import com.citypick.domain.enums.CommentStatus;
 import com.citypick.domain.enums.NoteStatus;
+import com.citypick.domain.enums.UserRole;
 import com.citypick.domain.enums.UserStatus;
 import com.citypick.domain.vo.AdminOverviewVO;
 import com.citypick.domain.vo.AuditLogVO;
@@ -30,6 +31,7 @@ import com.citypick.mapper.NoteBookmarkMapper;
 import com.citypick.mapper.NoteLikeMapper;
 import com.citypick.mapper.NoteMapper;
 import com.citypick.mapper.UserMapper;
+import com.citypick.security.SecurityUtils;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.stereotype.Service;
@@ -313,6 +315,15 @@ public class AdminService {
         String nextStatus = req.getStatus().trim().toUpperCase();
         if (!UserStatus.ACTIVE.name().equals(nextStatus) && !UserStatus.DISABLED.name().equals(nextStatus)) {
             throw BusinessException.badRequest("无效的账号状态");
+        }
+        if (UserStatus.DISABLED.name().equals(nextStatus)) {
+            Long currentUserId = SecurityUtils.getCurrentUserId();
+            if (id.equals(currentUserId)) {
+                throw BusinessException.badRequest("不能禁用当前登录管理员自身");
+            }
+            if (UserRole.ADMIN.name().equals(user.getRole())) {
+                throw BusinessException.badRequest("不能禁用管理员账号");
+            }
         }
         user.setStatus(nextStatus);
         user.setUpdatedAt(TimeUtils.now());

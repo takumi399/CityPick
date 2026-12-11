@@ -42,7 +42,7 @@ citypick:
   seed:
     enabled: ${SEED_ENABLED:true}
   benchmark:
-    allow-cache-bypass: ${ALLOW_CACHE_BYPASS:true}
+    allow-cache-bypass: ${ALLOW_CACHE_BYPASS:false}
 
 management:
   endpoints:

@@ -125,7 +125,11 @@ cd frontend && npm run build
 
 ### 4. 笔记详情缓存对比压测
 
-通过 `scripts/cache-benchmark.sh`（Python `ThreadPoolExecutor` + HTTP Keep-Alive，**20 并发共 1000 次请求**，每路预热 100 次）在本地真实环境实测 `GET /api/notes/1`：
+通过 `scripts/cache-benchmark.sh`（Python `ThreadPoolExecutor` + HTTP Keep-Alive，**20 并发共 1000 次请求**，每路预热 100 次）在本地真实环境实测 `GET /api/notes/1`（后端默认关闭缓存旁路 `ALLOW_CACHE_BYPASS=false`，压测前需先以 `ALLOW_CACHE_BYPASS=true` 启动后端）：
+
+```bash
+cd backend && ALLOW_CACHE_BYPASS=true ./mvnw spring-boot:run
+```
 
 ```bash
 ./scripts/cache-benchmark.sh
@@ -215,4 +219,4 @@ GLOSSARY.md              领域术语表
 - 关注流写扩散与点赞事务均针对中小规模社区设计；若单创作者达到十万级以上粉丝或单帖出现万级并发写赞，需要演进为异步推拉结合与 Redis 写缓冲聚合落库。
 - 关键词搜索基于 MySQL 条件过滤实现，暂未引入全文分词引擎（如 Elasticsearch），复杂同义词召回与海量文本相关性排序有限。
 - 图片上传落盘在本地 `.runtime/uploads/` 目录并通过静态资源映射提供访问，未接入对象存储（OSS/S3）与 CDN。
-- 本地演示密钥与默认账号密码仅用于开发与本地演示，部署至公网环境前须通过环境变量替换 `JWT_SECRET`、`DB_PASSWORD` 并关闭 `ALLOW_CACHE_BYPASS`。
+- 本地演示密钥与默认账号密码仅用于开发与本地演示，部署至公网环境前须通过环境变量替换 `JWT_SECRET`、`DB_PASSWORD`，并保持 `ALLOW_CACHE_BYPASS=false`（默认已关闭）。

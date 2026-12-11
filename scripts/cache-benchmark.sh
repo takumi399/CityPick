@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # CityPick-城觅 笔记详情接口缓存对比压测脚本
 # 对比：命中 Redis 详情缓存 vs 携带 X-Benchmark-Bypass-Cache: true 绕过缓存直查 MySQL
+# 注意：后端默认关闭缓存旁路（ALLOW_CACHE_BYPASS=false），压测前请以 ALLOW_CACHE_BYPASS=true 启动后端：
+#   cd backend && ALLOW_CACHE_BYPASS=true ./mvnw spring-boot:run
 # 用法：./scripts/cache-benchmark.sh [BASE_URL] [CONCURRENCY] [TOTAL_REQUESTS]
 set -euo pipefail
 

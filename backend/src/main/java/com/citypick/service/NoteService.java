@@ -89,7 +89,7 @@ public class NoteService {
                        FollowService followService,
                        StringRedisTemplate redisTemplate,
                        ObjectMapper objectMapper,
-                       @Value("${citypick.benchmark.allow-cache-bypass:true}") boolean allowCacheBypass) {
+                       @Value("${citypick.benchmark.allow-cache-bypass:false}") boolean allowCacheBypass) {
         this.noteMapper = noteMapper;
         this.noteImageMapper = noteImageMapper;
         this.tagMapper = tagMapper;
