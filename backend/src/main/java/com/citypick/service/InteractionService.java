@@ -12,6 +12,7 @@ import com.citypick.domain.enums.CommentStatus;
 import com.citypick.domain.enums.NoteStatus;
 import com.citypick.domain.vo.CommentVO;
 import com.citypick.domain.vo.InteractionResultVO;
+import com.citypick.infra.TxAfterCommit;
 import com.citypick.mapper.CommentMapper;
 import com.citypick.mapper.NoteBookmarkMapper;
 import com.citypick.mapper.NoteLikeMapper;
@@ -62,8 +63,11 @@ public class InteractionService {
             noteMapper.incrementLikeCount(noteId);
         }
         Note latest = noteMapper.selectById(noteId);
-        noteService.evictDetailCache(noteId);
-        double hotScore = hotRankingService.updateNoteScore(latest);
+        double hotScore = hotRankingService.computeHotScore(latest, TimeUtils.now());
+        TxAfterCommit.run(() -> {
+            noteService.evictDetailCache(noteId);
+            hotRankingService.updateNoteScore(latest);
+        });
 
         InteractionResultVO vo = new InteractionResultVO();
         vo.setLiked(true);
@@ -80,8 +84,11 @@ public class InteractionService {
             noteMapper.decrementLikeCount(noteId);
         }
         Note latest = noteMapper.selectById(noteId);
-        noteService.evictDetailCache(noteId);
-        double hotScore = hotRankingService.updateNoteScore(latest);
+        double hotScore = hotRankingService.computeHotScore(latest, TimeUtils.now());
+        TxAfterCommit.run(() -> {
+            noteService.evictDetailCache(noteId);
+            hotRankingService.updateNoteScore(latest);
+        });
 
         InteractionResultVO vo = new InteractionResultVO();
         vo.setLiked(false);
@@ -98,8 +105,11 @@ public class InteractionService {
             noteMapper.incrementBookmarkCount(noteId);
         }
         Note latest = noteMapper.selectById(noteId);
-        noteService.evictDetailCache(noteId);
-        double hotScore = hotRankingService.updateNoteScore(latest);
+        double hotScore = hotRankingService.computeHotScore(latest, TimeUtils.now());
+        TxAfterCommit.run(() -> {
+            noteService.evictDetailCache(noteId);
+            hotRankingService.updateNoteScore(latest);
+        });
 
         InteractionResultVO vo = new InteractionResultVO();
         vo.setBookmarked(true);
@@ -116,8 +126,11 @@ public class InteractionService {
             noteMapper.decrementBookmarkCount(noteId);
         }
         Note latest = noteMapper.selectById(noteId);
-        noteService.evictDetailCache(noteId);
-        double hotScore = hotRankingService.updateNoteScore(latest);
+        double hotScore = hotRankingService.computeHotScore(latest, TimeUtils.now());
+        TxAfterCommit.run(() -> {
+            noteService.evictDetailCache(noteId);
+            hotRankingService.updateNoteScore(latest);
+        });
 
         InteractionResultVO vo = new InteractionResultVO();
         vo.setBookmarked(false);
@@ -238,8 +251,10 @@ public class InteractionService {
 
         noteMapper.incrementCommentCount(noteId);
         Note latest = noteMapper.selectById(noteId);
-        noteService.evictDetailCache(noteId);
-        hotRankingService.updateNoteScore(latest);
+        TxAfterCommit.run(() -> {
+            noteService.evictDetailCache(noteId);
+            hotRankingService.updateNoteScore(latest);
+        });
 
         Map<Long, User> userMap = new HashMap<>();
         userMap.put(userId, userMapper.selectById(userId));
@@ -273,10 +288,13 @@ public class InteractionService {
             commentMapper.updateById(comment);
         }
 
-        noteMapper.recomputeCommentCount(note.getId());
-        Note latest = noteMapper.selectById(note.getId());
-        noteService.evictDetailCache(note.getId());
-        hotRankingService.updateNoteScore(latest);
+        Long noteId = note.getId();
+        noteMapper.recomputeCommentCount(noteId);
+        Note latest = noteMapper.selectById(noteId);
+        TxAfterCommit.run(() -> {
+            noteService.evictDetailCache(noteId);
+            hotRankingService.updateNoteScore(latest);
+        });
     }
 
     private Note requirePublishedNote(Long noteId) {

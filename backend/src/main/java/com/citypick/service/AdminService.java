@@ -22,6 +22,7 @@ import com.citypick.domain.vo.ChannelVO;
 import com.citypick.domain.vo.NoteCardVO;
 import com.citypick.domain.vo.UserSummaryVO;
 import com.citypick.infra.RedisKeys;
+import com.citypick.infra.TxAfterCommit;
 import com.citypick.mapper.AuditLogMapper;
 import com.citypick.mapper.ChannelMapper;
 import com.citypick.mapper.CommentMapper;
@@ -197,9 +198,11 @@ public class AdminService {
         note.setUpdatedAt(TimeUtils.now());
         noteMapper.updateById(note);
 
-        noteService.evictDetailCache(id);
-        hotRankingService.removeNote(id);
-        feedInboxService.removeNoteFromFollowersInbox(note);
+        TxAfterCommit.run(() -> {
+            noteService.evictDetailCache(id);
+            hotRankingService.removeNote(id);
+            feedInboxService.removeNoteFromFollowersInbox(note);
+        });
 
         return noteAssembler.toCardList(List.of(note), null, true).get(0);
     }
@@ -219,9 +222,11 @@ public class AdminService {
         note.setUpdatedAt(TimeUtils.now());
         noteMapper.updateById(note);
 
-        noteService.evictDetailCache(id);
-        hotRankingService.updateNoteScore(note);
-        feedInboxService.fanOutPublish(note);
+        TxAfterCommit.run(() -> {
+            noteService.evictDetailCache(id);
+            hotRankingService.updateNoteScore(note);
+            feedInboxService.fanOutPublish(note);
+        });
 
         return noteAssembler.toCardList(List.of(note), null, true).get(0);
     }
@@ -313,12 +318,15 @@ public class AdminService {
         user.setUpdatedAt(TimeUtils.now());
         userMapper.updateById(user);
 
-        String disabledKey = RedisKeys.userDisabled(id);
-        if (UserStatus.DISABLED.name().equals(nextStatus)) {
-            redisTemplate.opsForValue().set(disabledKey, "1");
-        } else {
-            redisTemplate.delete(disabledKey);
-        }
+        boolean disable = UserStatus.DISABLED.name().equals(nextStatus);
+        TxAfterCommit.run(() -> {
+            String disabledKey = RedisKeys.userDisabled(id);
+            if (disable) {
+                redisTemplate.opsForValue().set(disabledKey, "1");
+            } else {
+                redisTemplate.delete(disabledKey);
+            }
+        });
         return AuthService.toSummary(user);
     }
 

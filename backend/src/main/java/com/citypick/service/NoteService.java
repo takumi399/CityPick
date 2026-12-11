@@ -15,6 +15,7 @@ import com.citypick.domain.enums.NoteStatus;
 import com.citypick.domain.vo.NoteCardVO;
 import com.citypick.domain.vo.NoteDetailVO;
 import com.citypick.infra.RedisKeys;
+import com.citypick.infra.TxAfterCommit;
 import com.citypick.mapper.ChannelMapper;
 import com.citypick.mapper.NoteBookmarkMapper;
 import com.citypick.mapper.NoteImageMapper;
@@ -277,8 +278,10 @@ public class NoteService {
         saveTags(note.getId(), tags, publish);
 
         if (publish) {
-            hotRankingService.updateNoteScore(note);
-            feedInboxService.fanOutPublish(note);
+            TxAfterCommit.run(() -> {
+                hotRankingService.updateNoteScore(note);
+                feedInboxService.fanOutPublish(note);
+            });
         }
         return noteAssembler.toDetailFromDb(note, authorId, false, false);
     }
@@ -328,19 +331,21 @@ public class NoteService {
 
         replaceTags(noteId, tags, wasPublished, willBePublished);
 
-        evictDetailCache(noteId);
+        TxAfterCommit.run(() -> {
+            evictDetailCache(noteId);
 
-        if (willBePublished) {
-            hotRankingService.updateNoteScore(existing);
-            if (!wasPublished) {
-                feedInboxService.fanOutPublish(existing);
+            if (willBePublished) {
+                hotRankingService.updateNoteScore(existing);
+                if (!wasPublished) {
+                    feedInboxService.fanOutPublish(existing);
+                }
+            } else {
+                hotRankingService.removeNote(noteId);
+                if (wasPublished) {
+                    feedInboxService.removeNoteFromFollowersInbox(existing);
+                }
             }
-        } else {
-            hotRankingService.removeNote(noteId);
-            if (wasPublished) {
-                feedInboxService.removeNoteFromFollowersInbox(existing);
-            }
-        }
+        });
 
         return noteAssembler.toDetailFromDb(existing, actorId, false, false);
     }
@@ -364,9 +369,11 @@ public class NoteService {
             decrementTagCountsForNote(noteId);
         }
 
-        evictDetailCache(noteId);
-        hotRankingService.removeNote(noteId);
-        feedInboxService.removeNoteFromFollowersInbox(existing);
+        TxAfterCommit.run(() -> {
+            evictDetailCache(noteId);
+            hotRankingService.removeNote(noteId);
+            feedInboxService.removeNoteFromFollowersInbox(existing);
+        });
     }
 
     public NoteDetailVO getNoteDetail(Long noteId,
