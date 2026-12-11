@@ -3,6 +3,7 @@ package com.citypick;
 import com.citypick.domain.entity.Channel;
 import com.citypick.domain.entity.User;
 import com.citypick.domain.enums.UserRole;
+import com.citypick.domain.enums.UserStatus;
 import com.citypick.infra.RedisKeys;
 import com.citypick.security.LoginUser;
 import com.citypick.support.BaseIntegrationTest;
@@ -155,5 +156,32 @@ class AuthAndSecurityIntegrationTest extends BaseIntegrationTest {
                                 "password", "city1234"
                         ))))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void adminCannotDisableSelfOrAnotherAdmin() throws Exception {
+        User admin1 = createUser("admin_one", "admin123", UserRole.ADMIN);
+        User admin2 = createUser("admin_two", "admin123", UserRole.ADMIN);
+        String admin1Token = tokenFor(admin1);
+
+        // Cannot disable self -> 400
+        mockMvc.perform(put("/api/admin/users/" + admin1.getId() + "/status")
+                        .header("Authorization", "Bearer " + admin1Token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("status", "DISABLED"))))
+                .andExpect(status().isBadRequest());
+
+        assertThat(redisTemplate.hasKey(RedisKeys.userDisabled(admin1.getId()))).isFalse();
+        assertThat(userMapper.selectById(admin1.getId()).getStatus()).isEqualTo(UserStatus.ACTIVE.name());
+
+        // Cannot disable another admin -> 400
+        mockMvc.perform(put("/api/admin/users/" + admin2.getId() + "/status")
+                        .header("Authorization", "Bearer " + admin1Token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("status", "DISABLED"))))
+                .andExpect(status().isBadRequest());
+
+        assertThat(redisTemplate.hasKey(RedisKeys.userDisabled(admin2.getId()))).isFalse();
+        assertThat(userMapper.selectById(admin2.getId()).getStatus()).isEqualTo(UserStatus.ACTIVE.name());
     }
 }

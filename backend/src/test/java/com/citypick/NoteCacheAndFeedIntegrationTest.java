@@ -4,11 +4,15 @@ import com.citypick.domain.entity.Channel;
 import com.citypick.domain.entity.User;
 import com.citypick.domain.enums.UserRole;
 import com.citypick.infra.RedisKeys;
+import com.citypick.mapper.NoteMapper;
+import com.citypick.service.InteractionService;
 import com.citypick.support.BaseIntegrationTest;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -27,6 +31,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class NoteCacheAndFeedIntegrationTest extends BaseIntegrationTest {
+
+    @Autowired
+    private InteractionService interactionService;
+
+    @Autowired
+    private NoteMapper noteMapper;
+
+    @Autowired
+    private TransactionTemplate transactionTemplate;
 
     @Test
     void cacheAsideHitNullCacheMutexAndEvictOnUpdate() throws Exception {
@@ -164,5 +177,45 @@ class NoteCacheAndFeedIntegrationTest extends BaseIntegrationTest {
                         .param("tag", "安静阅读"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.items.length()").value(3));
+    }
+
+    @Test
+    void txAfterCommitSkipsRedisEvictionAndRankingUpdateOnRollback() throws Exception {
+        User author = createUser("tx_author", "city1234", UserRole.MEMBER);
+        User liker = createUser("tx_liker", "city1234", UserRole.MEMBER);
+        Channel cafe = createChannel("独立咖啡", "cafe", 1);
+        String authorToken = tokenFor(author);
+
+        Long noteId = createPublishedNoteViaApi(
+                authorToken, cafe.getId(),
+                "事务回滚测试笔记", "正文内容", "安福路", List.of("咖啡")
+        );
+
+        // Warm detail cache and capture baseline hot score
+        mockMvc.perform(get("/api/notes/" + noteId))
+                .andExpect(status().isOk());
+        String detailKey = RedisKeys.noteDetail(noteId);
+        assertThat(redisTemplate.hasKey(detailKey)).isTrue();
+        Double initialHotScore = redisTemplate.opsForZSet().score(RedisKeys.HOT_NOTES_7D, String.valueOf(noteId));
+        assertThat(initialHotScore).isNotNull();
+
+        // Execute likeNote inside a transaction that rolls back -> Redis cache and score must remain untouched
+        transactionTemplate.executeWithoutResult(status -> {
+            interactionService.likeNote(noteId, liker.getId());
+            assertThat(redisTemplate.hasKey(detailKey)).isTrue();
+            status.setRollbackOnly();
+        });
+
+        assertThat(redisTemplate.hasKey(detailKey)).isTrue();
+        assertThat(redisTemplate.opsForZSet().score(RedisKeys.HOT_NOTES_7D, String.valueOf(noteId)))
+                .isEqualTo(initialHotScore);
+        assertThat(noteMapper.selectById(noteId).getLikeCount()).isZero();
+
+        // Execute likeNote in a committed transaction -> Redis cache is evicted and score increases
+        interactionService.likeNote(noteId, liker.getId());
+        assertThat(redisTemplate.hasKey(detailKey)).isFalse();
+        assertThat(redisTemplate.opsForZSet().score(RedisKeys.HOT_NOTES_7D, String.valueOf(noteId)))
+                .isGreaterThan(initialHotScore);
+        assertThat(noteMapper.selectById(noteId).getLikeCount()).isEqualTo(1);
     }
 }
